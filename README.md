@@ -28,7 +28,7 @@ Bellman-Fold brings the Bellman-Ford algorithm to life through step-by-step grap
 
 ## See the algorithm in action
 
-The animation below follows the example graph through its relaxation passes. Cyan edges are relaxed in that pass, and purple-outlined nodes have updated distance values.
+The animated illustration uses the same five-vertex example graph. Cyan highlights show edges being considered for relaxation, while purple outlines draw attention to vertices whose distance estimates can change.
 
 <p align="center">
   <img src="assets/relaxation-demo.svg" alt="Animated Bellman-Ford relaxation passes on the example graph" width="720"/>
