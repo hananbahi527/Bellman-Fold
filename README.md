@@ -174,7 +174,3 @@ Early stopping can reduce work on some inputs, but does not change the worst-cas
 4. [CP-Algorithms — Bellman-Ford](https://cp-algorithms.com/graph/bellman_ford.html)
 5. [NetworkX documentation](https://networkx.org/documentation/stable/)
 6. [Matplotlib documentation](https://matplotlib.org/stable/)
-
-## Authors
-
-**Hanan Ayman** · **Norhan Emad**
