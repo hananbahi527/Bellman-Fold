@@ -73,19 +73,6 @@ For source vertex **0**, the shortest distances and routes are:
 
 The route to vertex 3 through vertices 2 and 4 costs \(4+3-5=2\), which is shorter than the route through vertex 1, whose cost is 4.
 
-## Project structure
-
-~~~text
-Bellman-Fold/
-├── .github/workflows/tests.yml
-├── tests/test_bellman_ford.py
-├── .gitignore
-├── README.md
-├── bellman_ford.py
-├── report.md
-└── requirements.txt
-~~~
-
 ## Installation
 
 **Requirements:** Python 3.10 or later.
