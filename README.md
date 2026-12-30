@@ -17,9 +17,6 @@
 <img src="assets/hero.svg" alt="Glowing directed graph representing shortest-path relaxation" width="100%"/>
 
 <p>
-  <img src="https://github.com/hananbahi527/Bellman-Fold/actions/workflows/tests.yml/badge.svg" alt="Python tests"/>
-</p>
-
 </div>
 
 ## Features
