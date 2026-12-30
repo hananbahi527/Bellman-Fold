@@ -11,6 +11,8 @@ from numbers import Integral
 
 import matplotlib.pyplot as plt
 import networkx as nx
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
 
 
 class Graph:
@@ -122,8 +124,22 @@ class Graph:
         """Reconstruct a shortest path, or return None when target is unreachable."""
         self._validate_vertex(source, "Source")
         self._validate_vertex(target, "Target")
+        if not isinstance(predecessors, (list, tuple)):
+            raise ValueError("Predecessors must be a list or tuple.")
         if len(predecessors) != self.vertices:
             raise ValueError("Predecessor list length must match the graph.")
+
+        for vertex, predecessor in enumerate(predecessors):
+            if predecessor is None:
+                continue
+            if isinstance(predecessor, bool) or not isinstance(predecessor, Integral):
+                raise ValueError(
+                    f"Predecessor for vertex {vertex} must be an integer or None."
+                )
+            if not 0 <= predecessor < self.vertices:
+                raise ValueError(
+                    f"Predecessor for vertex {vertex} is outside the graph."
+                )
 
         source, target = int(source), int(target)
         if source == target:
@@ -238,12 +254,24 @@ class Graph:
             )
             axis.axis("off")
 
+        legend_items = [
+            Patch(facecolor="lightblue", edgecolor="black", label="Unchanged vertex"),
+            Patch(facecolor="lightgreen", edgecolor="black", label="Updated vertex"),
+            Line2D([0], [0], color="red", linewidth=3, label="Relaxed edge"),
+        ]
+        figure.legend(
+            handles=legend_items,
+            loc="lower center",
+            ncol=3,
+            frameon=False,
+            fontsize=10,
+        )
         figure.suptitle(
             "Bellman-Ford: shortest-path updates",
             fontsize=15,
             fontweight="bold",
         )
-        figure.tight_layout()
+        figure.tight_layout(rect=(0, 0.06, 1, 0.95))
         plt.show()
         plt.close(figure)
 
