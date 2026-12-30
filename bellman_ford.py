@@ -1,11 +1,13 @@
 """
 Bellman-Ford shortest paths with step-by-step graph visualization.
 
-Supports negative edge weights and detects negative-weight cycles
-reachable from the selected source vertex.
+The solver supports finite positive, zero, and negative edge weights,
+preserves parallel edges, and detects negative-weight cycles reachable
+from the selected source vertex.
 """
 
 import math
+from numbers import Integral
 
 import matplotlib.pyplot as plt
 import networkx as nx
@@ -15,28 +17,61 @@ class Graph:
     """Directed weighted graph with a Bellman-Ford shortest-path solver."""
 
     def __init__(self, vertices):
+        if isinstance(vertices, bool) or not isinstance(vertices, Integral):
+            raise ValueError("The number of vertices must be a positive integer.")
         if vertices <= 0:
             raise ValueError("The graph must contain at least one vertex.")
 
-        self.vertices = vertices
+        self.vertices = int(vertices)
         self.edges = []
+        # DiGraph is used for drawing; the edge list remains authoritative and
+        # retains parallel edges for the Bellman-Ford computation.
         self.network = nx.DiGraph()
-        self.network.add_nodes_from(range(vertices))
+        self.network.add_nodes_from(range(self.vertices))
+
+    def _validate_vertex(self, vertex, label="Vertex"):
+        if isinstance(vertex, bool) or not isinstance(vertex, Integral):
+            raise ValueError(f"{label} index must be an integer.")
+        if not 0 <= vertex < self.vertices:
+            raise ValueError(f"{label} index is outside the graph.")
+
+    @staticmethod
+    def _validate_weight(weight):
+        if isinstance(weight, bool) or not isinstance(weight, (int, float)):
+            raise ValueError("Edge weight must be a finite real number.")
+        try:
+            finite = math.isfinite(weight)
+        except OverflowError:
+            finite = False
+        if not finite:
+            raise ValueError("Edge weight must be a finite real number.")
 
     def add_edge(self, source, destination, weight):
-        """Add a directed edge from source to destination."""
-        if not (0 <= source < self.vertices and 0 <= destination < self.vertices):
-            raise ValueError("Vertex index is outside the graph.")
-        if not isinstance(weight, (int, float)) or not math.isfinite(weight):
-            raise ValueError("Edge weight must be a finite number.")
+        """Add a directed edge; parallel edges are supported."""
+        self._validate_vertex(source, "Source vertex")
+        self._validate_vertex(destination, "Destination vertex")
+        self._validate_weight(weight)
 
-        self.edges.append((source, destination, weight))
-        self.network.add_edge(source, destination, weight=weight)
+        self.edges.append((int(source), int(destination), weight))
+        existing = self.network.get_edge_data(int(source), int(destination))
+        weights = [] if existing is None else list(existing["weights"])
+        weights.append(weight)
+        self.network.add_edge(
+            int(source),
+            int(destination),
+            weights=weights,
+            weight=weight,
+        )
 
     def bellman_ford(self, source, show_plot=True):
-        """Return shortest distances and predecessors from source."""
-        if not 0 <= source < self.vertices:
-            raise ValueError("Source vertex is outside the graph.")
+        """Return shortest distances and predecessors from source.
+
+        Raises:
+            ValueError: If source is invalid or a reachable negative cycle
+                exists.
+        """
+        self._validate_vertex(source, "Source")
+        source = int(source)
 
         distances = [math.inf] * self.vertices
         predecessors = [None] * self.vertices
@@ -63,7 +98,7 @@ class Graph:
             relaxed_history.append(relaxed_edges)
             updated_nodes_history.append(updated_nodes)
 
-            if not relaxed_edges:
+            if not updated_nodes:
                 break
 
         # A further possible improvement means a reachable negative cycle.
@@ -83,6 +118,32 @@ class Graph:
 
         return distances, predecessors
 
+    def reconstruct_path(self, predecessors, source, target):
+        """Reconstruct a shortest path, or return None when target is unreachable."""
+        self._validate_vertex(source, "Source")
+        self._validate_vertex(target, "Target")
+        if len(predecessors) != self.vertices:
+            raise ValueError("Predecessor list length must match the graph.")
+
+        source, target = int(source), int(target)
+        if source == target:
+            return [source]
+        if predecessors[target] is None:
+            return None
+
+        path = []
+        current = target
+        visited = set()
+        while current is not None:
+            if current in visited:
+                raise ValueError("Predecessors contain a cycle; path cannot be reconstructed.")
+            visited.add(current)
+            path.append(current)
+            if current == source:
+                return list(reversed(path))
+            current = predecessors[current]
+        return None
+
     def visualize(self, distance_history, relaxed_history, updated_nodes_history):
         """Plot the initial state and each recorded relaxation pass."""
         steps = len(distance_history)
@@ -92,7 +153,10 @@ class Graph:
         axes = list(axes.flatten()) if hasattr(axes, "flatten") else [axes]
 
         positions = nx.circular_layout(self.network)
-        edge_labels = nx.get_edge_attributes(self.network, "weight")
+        edge_labels = {
+            (start, end): ", ".join(map(str, data["weights"]))
+            for start, end, data in self.network.edges(data=True)
+        }
 
         for step, axis in enumerate(axes):
             if step >= steps:
@@ -120,16 +184,20 @@ class Graph:
             )
 
             if step > 0 and relaxed_history[step]:
+                # Draw each affected pair once; labels still show every
+                # parallel edge weight in the graph.
+                highlighted = list(dict.fromkeys(relaxed_history[step]))
                 nx.draw_networkx_edges(
                     self.network,
                     positions,
                     ax=axis,
-                    edgelist=relaxed_history[step],
+                    edgelist=highlighted,
                     edge_color="red",
                     width=3,
                     arrows=True,
                     arrowstyle="-|>",
                     arrowsize=20,
+                    connectionstyle="arc3,rad=0.05",
                 )
 
             changed_nodes = updated_nodes_history[step]
@@ -177,15 +245,24 @@ class Graph:
         )
         figure.tight_layout()
         plt.show()
+        plt.close(figure)
 
-    def print_solution(self, distances, predecessors):
+    def print_solution(self, distances, predecessors, source=None):
         """Print each vertex's distance and predecessor."""
-        print("Vertex | Distance from source | Previous vertex")
-        print("-" * 48)
+        print("Vertex | Distance from source | Previous vertex | Shortest path")
+        print("-" * 76)
         for vertex, distance in enumerate(distances):
             shown_distance = "∞" if distance == math.inf else distance
             previous = "-" if predecessors[vertex] is None else predecessors[vertex]
-            print(f"{vertex:>6} | {shown_distance:>20} | {previous:>15}")
+            if source is None:
+                path_text = "not available"
+            else:
+                path = self.reconstruct_path(predecessors, source, vertex)
+                path_text = "unreachable" if path is None else " → ".join(map(str, path))
+            print(
+                f"{vertex:>6} | {str(shown_distance):>20} | "
+                f"{str(previous):>15} | {path_text}"
+            )
 
 
 def build_example():
@@ -208,6 +285,8 @@ if __name__ == "__main__":
         shortest_distances, previous_vertices = example_graph.bellman_ford(
             source_vertex, show_plot=True
         )
-        example_graph.print_solution(shortest_distances, previous_vertices)
+        example_graph.print_solution(
+            shortest_distances, previous_vertices, source=source_vertex
+        )
     except ValueError as error:
         print(f"Error: {error}")
