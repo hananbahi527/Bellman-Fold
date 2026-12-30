@@ -1,8 +1,26 @@
+<div align="center">
+
 # Bellman-Fold
 
-A tested Python implementation of the **Bellman-Ford single-source shortest-path algorithm**, with a step-by-step visualization of edge relaxation.
+### Watch Shortest Paths Unfold.
 
-![Python tests](https://github.com/hananbahi527/Bellman-Fold/actions/workflows/tests.yml/badge.svg)
+<p><strong>What if the shortest route isn't the most obvious one?</strong></p>
+
+<p>
+  Bellman-Fold brings the Bellman-Ford algorithm to life through step-by-step graph visualization.
+  Explore how distances evolve, see how negative edge weights change the optimal route,
+  and understand how reachable negative-weight cycles are detected.
+</p>
+
+<p><em>Not just finding the shortest path — understanding how it happens.</em></p>
+
+<img src="assets/hero.svg" alt="Glowing directed graph representing shortest-path relaxation" width="100%"/>
+
+<p>
+  <img src="https://github.com/hananbahi527/Bellman-Fold/actions/workflows/tests.yml/badge.svg" alt="Python tests"/>
+</p>
+
+</div>
 
 ## Features
 
