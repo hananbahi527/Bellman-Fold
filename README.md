@@ -31,10 +31,10 @@ Bellman-Fold brings the Bellman-Ford algorithm to life through step-by-step grap
 The animation below follows the example graph through its relaxation passes. Cyan edges are relaxed in that pass, and purple-outlined nodes have updated distance values.
 
 <p align="center">
-  <img src="assets/bellman_ford_demo.gif" alt="Animated Bellman-Ford relaxation passes on the example graph" width="720"/>
+  <img src="assets/relaxation-demo.svg" alt="Animated Bellman-Ford relaxation passes on the example graph" width="720"/>
 </p>
 
-A still frame is also available in [assets/bellman_ford_visualization.png](assets/bellman_ford_visualization.png).
+The visual uses the same example graph and illustrates the repeated edge-relaxation process.
 
 ## How it works
 
