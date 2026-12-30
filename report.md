@@ -158,7 +158,20 @@ The main responsibilities are:
 
 NetworkX and Matplotlib are used for graph representation and drawing. The Bellman-Ford relaxation logic is implemented directly in the project.
 
-## 6. Complexity analysis
+## 6. Bellman-Ford and Dijkstra
+
+Both algorithms solve the single-source shortest-path problem, but they have different assumptions and trade-offs.
+
+| Property | Bellman-Ford | Dijkstra |
+|---|---|---|
+| Edge weights | Supports negative, zero, and positive weights | Requires non-negative weights for its standard correctness guarantee |
+| Negative-cycle detection | Detects a negative-weight cycle reachable from the source | Does not detect negative-weight cycles |
+| Typical time complexity | \(O(VE)\) | \(O((V+E)\log V)\) with a binary heap and adjacency lists |
+| Typical use | Graphs where negative edge weights may occur | Graphs with non-negative edge weights |
+
+Bellman-Ford is generally slower, but its support for negative edge weights and reachable negative-cycle detection makes it appropriate for a broader class of weighted graphs. When all weights are non-negative, Dijkstra is usually preferred for its better performance.
+
+## 7. Complexity analysis
 
 Let \(V=|V|\) be the number of vertices and \(E=|E|\) the number of edges, counting parallel edges separately.
 
@@ -169,7 +182,7 @@ Let \(V=|V|\) be the number of vertices and \(E=|E|\) the number of edges, count
 
 Early stopping can reduce the number of passes on some inputs, but the worst-case time complexity remains \(O(VE)\).
 
-## 7. Testing and input validation
+## 8. Testing and input validation
 
 The project uses Python's built-in unittest framework. Tests cover the example result, path reconstruction, unreachable vertices, zero-weight edges, negative edges that improve a route, parallel edges, positive self-loops, reachable negative cycles, and disconnected negative cycles.
 
@@ -177,7 +190,7 @@ Input validation rejects non-positive or non-integer vertex counts, invalid sour
 
 The GitHub Actions workflow runs the test suite on Python 3.10, 3.11, and 3.12 for pushes and pull requests targeting the main branch.
 
-## 8. Limitations and possible extensions
+## 9. Limitations and possible extensions
 
 Only negative-weight cycles reachable from the chosen source are detected. A cycle in a disconnected part of the graph will not be detected by a single-source run.
 
@@ -185,7 +198,7 @@ The visualization is designed for small graphs. Larger graphs may require a diff
 
 Possible extensions include accepting graph data from a file or user interface, comparing Bellman-Ford with Dijkstra's algorithm on non-negative graphs, and exporting visualizations for reports.
 
-## 9. Conclusion
+## 10. Conclusion
 
 Bellman-Ford is an important single-source shortest-path algorithm because it supports negative edge weights and detects reachable negative-weight cycles. Its repeated edge-relaxation process systematically improves path estimates. Although its worst-case time complexity is \(O(VE)\), it remains useful when negative weights make Dijkstra's algorithm unsuitable.
 
