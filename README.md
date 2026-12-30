@@ -4,19 +4,16 @@
 
 ### Watch Shortest Paths Unfold.
 
-<p><strong>What if the shortest route isn't the most obvious one?</strong></p>
+**What if the shortest route isn't the most obvious one?**
 
-<p>
-  Bellman-Fold brings the Bellman-Ford algorithm to life through step-by-step graph visualization.
-  Explore how distances evolve, see how negative edge weights change the optimal route,
-  and understand how reachable negative-weight cycles are detected.
-</p>
+Bellman-Fold brings the Bellman-Ford algorithm to life through step-by-step graph visualization. Explore how distances evolve, see how negative edge weights change the optimal route, and understand how reachable negative-weight cycles are detected.
 
-<p><em>Not just finding the shortest path — understanding how it happens.</em></p>
+*Not just finding the shortest path — understanding how it happens.*
 
-<img src="assets/hero.svg" alt="Glowing directed graph representing shortest-path relaxation" width="100%"/>
+<img src="assets/hero.svg" alt="Futuristic directed graph representing shortest-path relaxation" width="100%"/>
 
-<p>
+[![Python tests](https://github.com/hananbahi527/Bellman-Fold/actions/workflows/tests.yml/badge.svg)](https://github.com/hananbahi527/Bellman-Fold/actions/workflows/tests.yml)
+
 </div>
 
 ## Features
@@ -28,6 +25,16 @@
 - Records relaxation states, highlights updates, and stops early when a pass makes no changes.
 - Validates vertex counts, indices, and finite numeric edge weights.
 - Runs automated tests on Python 3.10, 3.11, and 3.12 through GitHub Actions.
+
+## See the algorithm in action
+
+The animation below follows the example graph through its relaxation passes. Cyan edges are relaxed in that pass, and purple-outlined nodes have updated distance values.
+
+<p align="center">
+  <img src="assets/bellman_ford_demo.gif" alt="Animated Bellman-Ford relaxation passes on the example graph" width="720"/>
+</p>
+
+A still frame is also available in [assets/bellman_ford_visualization.png](assets/bellman_ford_visualization.png).
 
 ## How it works
 
@@ -132,6 +139,17 @@ print(path)       # [0, 2, 1, 3]
 - **bellman_ford(source, show_plot=True):** returns distance and predecessor lists. Raises ValueError when a negative-weight cycle reachable from the source exists.
 - **reconstruct_path(predecessors, source, target):** returns a route, or None if the target is unreachable.
 - **print_solution(distances, predecessors, source=None):** prints distances and predecessors, and optionally reconstructed routes.
+
+## Bellman-Ford vs. Dijkstra
+
+| Property | Bellman-Ford | Dijkstra |
+|---|---|---|
+| Negative edge weights | Supported | Not supported by the standard algorithm |
+| Negative-cycle detection | Detects reachable negative-weight cycles | Does not provide this check |
+| Typical time complexity | \(O(VE)\) | \(O((V+E)\log V)\) with a binary heap and adjacency lists |
+| Best fit | Graphs that may contain negative weights | Graphs with non-negative weights |
+
+Bellman-Ford trades speed for the ability to handle negative edge weights and detect reachable negative cycles. For graphs with non-negative weights, Dijkstra is usually the more efficient choice.
 
 ## Complexity
 
