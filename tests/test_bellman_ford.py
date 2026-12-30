@@ -117,6 +117,23 @@ class BellmanFordTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "contain a cycle"):
             graph.reconstruct_path([None, 2, 1], 0, 1)
 
+    def test_out_of_range_predecessor_is_rejected(self):
+        graph = Graph(3)
+        with self.assertRaisesRegex(ValueError, "outside the graph"):
+            graph.reconstruct_path([None, 7, 0], 0, 1)
+
+    def test_non_integer_predecessor_is_rejected(self):
+        graph = Graph(3)
+        for invalid in (1.5, "0", True):
+            with self.subTest(invalid=invalid):
+                with self.assertRaisesRegex(ValueError, "must be an integer"):
+                    graph.reconstruct_path([None, invalid, 0], 0, 1)
+
+    def test_predecessors_must_be_a_list_or_tuple(self):
+        graph = Graph(2)
+        with self.assertRaisesRegex(ValueError, "list or tuple"):
+            graph.reconstruct_path("00", 0, 1)
+
 
 if __name__ == "__main__":
     unittest.main()
