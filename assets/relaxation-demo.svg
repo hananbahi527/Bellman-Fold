@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="430" viewBox="0 0 900 430">
+<rect width="900" height="430" rx="20" fill="#081426"/>
+<text x="450" y="42" text-anchor="middle" fill="#f1f5f9" font-family="Arial" font-size="24" font-weight="bold">Bellman-Ford · Relaxation in Motion</text>
+<g stroke="#536985" stroke-width="3" fill="none">
+<path d="M100 210L280 105L680 210L800 110M100 210L280 330L510 330L680 210M280 105L510 330"/>
+</g>
+<g fill="#cbd5e1" font-family="Arial" font-size="16" text-anchor="middle">
+<text x="190" y="145">2</text><text x="190" y="285">4</text><text x="475" y="190">2</text><text x="395" y="345">3</text><text x="580" y="290">-5</text><text x="740" y="145">4</text>
+</g>
+<g fill="none" stroke="#22d3ee" stroke-width="5" stroke-linecap="round">
+<path d="M100 210L280 105"><animate attributeName="opacity" values="0.25;1;0.25" dur="2.8s" repeatCount="indefinite"/></path>
+<path d="M100 210L280 330"><animate attributeName="opacity" values="1;0.25;1" dur="2.8s" repeatCount="indefinite"/></path>
+<path d="M280 330L510 330"><animate attributeName="opacity" values="0.25;1;0.25" dur="2.8s" repeatCount="indefinite"/></path>
+<path d="M510 330L680 210"><animate attributeName="opacity" values="0.25;1;0.25" dur="2.8s" repeatCount="indefinite"/></path>
+</g>
+<g stroke-width="4">
+<circle cx="100" cy="210" r="30" fill="#102d50" stroke="#67e8f9"/>
+<circle cx="280" cy="105" r="30" fill="#102d50" stroke="#67e8f9"/>
+<circle cx="280" cy="330" r="30" fill="#102d50" stroke="#a78bfa"><animate attributeName="stroke-width" values="3;6;3" dur="1.4s" repeatCount="indefinite"/></circle>
+<circle cx="510" cy="330" r="30" fill="#102d50" stroke="#a78bfa"><animate attributeName="stroke-width" values="3;6;3" dur="1.4s" begin=".5s" repeatCount="indefinite"/></circle>
+<circle cx="680" cy="210" r="30" fill="#102d50" stroke="#67e8f9"/>
+<circle cx="800" cy="110" r="30" fill="#102d50" stroke="#67e8f9"/>
+</g>
+<g fill="#f1f5f9" font-family="Arial" font-size="15" text-anchor="middle">
+<text x="100" y="216">0</text><text x="280" y="111">1</text><text x="280" y="336">2</text><text x="510" y="336">4</text><text x="680" y="216">3</text><text x="800" y="116">5</text>
+</g>
+<text x="450" y="405" text-anchor="middle" fill="#9fb5d0" font-family="Arial" font-size="14">CYAN = EDGE RELAXATION  ·  PURPLE = DISTANCE UPDATE</text>
+</svg>
