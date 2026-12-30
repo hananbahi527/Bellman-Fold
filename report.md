@@ -5,49 +5,73 @@
 
 ## Abstract
 
-The Bellman-Ford algorithm finds shortest paths from a selected source vertex to every reachable vertex in a weighted directed graph. Unlike Dijkstra's algorithm, it can process negative edge weights. It can also detect a negative-weight cycle reachable from the source, in which case a finite shortest path is not defined for vertices affected by that cycle. This report explains the algorithm, presents a worked example, and describes its Python implementation with step-by-step graph visualization.
+The Bellman-Ford algorithm finds shortest paths from a selected source vertex to every reachable vertex in a weighted directed graph. Unlike Dijkstra's algorithm, it can process negative edge weights. It can also detect a negative-weight cycle reachable from the source, in which case a finite shortest-path value is not defined for destinations affected by that cycle. This report introduces the mathematical model, explains edge relaxation, presents a worked example, and describes the Python implementation and its visualization.
 
 ## 1. Introduction
 
-Graphs are mathematical structures used to represent objects and the relationships between them. A graph consists of vertices and edges; in a weighted graph, each edge has a numerical weight that may represent distance, time, cost, or another quantity.
+Graphs are mathematical structures used to represent objects and relationships. A graph consists of vertices and edges; in a weighted graph, each edge has a numerical weight that may represent distance, time, cost, or another quantity.
 
 A common graph problem is the **single-source shortest-path problem**: given a source vertex, determine the minimum total edge weight required to reach every other vertex.
 
-Dijkstra's algorithm is widely used when all edge weights are non-negative. However, it is not generally suitable for graphs containing negative edge weights. Bellman-Ford addresses this limitation by repeatedly examining and relaxing every edge. It also checks whether a reachable negative-weight cycle exists.
+Dijkstra's algorithm is commonly used when all edge weights are non-negative. Bellman-Ford also handles negative edge weights and checks for negative-weight cycles reachable from the source.
 
-## 2. Problem description and importance
+## 2. Mathematical model
 
-For a directed weighted graph G = (V, E), a source vertex s, and an edge weight function w(u, v), the goal is to find the minimum total weight of a path from s to each reachable vertex.
+Represent the input as a directed weighted graph:
 
-Negative edge weights can occur in models where an edge represents a gain, credit, rebate, or negative cost. A negative-weight cycle is a cycle whose edge weights sum to a value below zero. If such a cycle is reachable from the source, traversing it repeatedly can reduce the path cost without bound. Therefore, a finite shortest-path value does not exist for destinations reachable from that cycle.
+\[
+G=(V,E),
+\]
 
-## 3. How Bellman-Ford works
+where (V) is the set of vertices and (E) is the set of directed edges. Each edge ((u,v)\in E) has a weight (w(u,v)\in\mathbb{R}). Given a source (s\in V), the goal is to calculate:
 
-### 3.1 Initialization
+\[
+\delta(s,v)=
+\begin{cases}
+\text{minimum path weight from }s\text{ to }v, & \text{if }v\text{ is reachable},\\
+\infty, & \text{otherwise}.
+\end{cases}
+\]
 
-Set the source distance to zero and all other distances to infinity:
+The algorithm maintains an estimate (d[v]) for each vertex. Initially:
 
-d[s] = 0, and d[v] = infinity for every v other than s.
+\[
+d[s]=0,
+\qquad
+d[v]=\infty\quad\forall v\in V,\;v\ne s.
+\]
 
-### 3.2 Edge relaxation
+For each edge ((u,v)) with weight (w(u,v)), relaxation checks whether the path through (u) gives a smaller estimate:
 
-For every edge from u to v with weight w(u, v), test whether the route through u improves the current distance to v:
+\[
+d[u]\ne\infty
+\quad\land\quad
+d[u]+w(u,v)<d[v].
+\]
 
-d[u] is finite and d[u] + w(u, v) < d[v].
+If true, the algorithm updates:
 
-If the condition is true, update:
+\[
+d[v]\leftarrow d[u]+w(u,v),
+\qquad
+\operatorname{pred}[v]\leftarrow u.
+\]
 
-d[v] = d[u] + w(u, v).
+The predecessor array stores the previous vertex associated with the best path estimate found so far.
 
-The algorithm processes all edges for at most V - 1 passes. A shortest simple path can contain no more than V - 1 edges, so these passes are sufficient when there is no reachable negative-weight cycle. An implementation may stop earlier if a complete pass makes no updates.
+## 3. Algorithm procedure
 
-### 3.3 Negative-weight cycle detection
+1. **Initialize:** Set the source distance to zero and all other distances to infinity.
+2. **Relax edges:** Process every edge and update a destination when a shorter route is found.
+3. **Repeat:** Perform at most (|V|-1) complete passes. A shortest simple path contains at most (|V|-1) edges.
+4. **Early stop:** If a complete pass makes no updates, no later pass can improve the distances, so the implementation stops.
+5. **Detect negative cycles:** Scan the edges once more. If an edge from a reachable vertex can still be relaxed, a reachable negative-weight cycle exists.
 
-After the relaxation passes, inspect every edge once more. If an edge can still be relaxed from a vertex whose distance is finite, a negative-weight cycle is reachable from the source.
+A negative-weight cycle has a total weight below zero. If it is reachable from the source, repeatedly traversing the cycle can decrease the path cost without bound for vertices reachable from that cycle. Consequently, a finite shortest-path value does not exist for those destinations.
 
 ## 4. Worked example
 
-Consider five vertices, labelled 0 through 4, and the following directed edges:
+Consider five vertices, labelled 0 through 4, and these directed weighted edges:
 
 | From | To | Weight |
 |---:|---:|---:|
@@ -58,42 +82,95 @@ Consider five vertices, labelled 0 through 4, and the following directed edges:
 | 2 | 3 | 4 |
 | 4 | 3 | -5 |
 
-Choose vertex 0 as the source. Initially, the distances are:
+The graph can be represented as:
 
-[0, infinity, infinity, infinity, infinity].
+```mermaid
+flowchart LR
+    n0((0)) -->|2| n1((1))
+    n0 -->|4| n2((2))
+    n1 -->|2| n3((3))
+    n2 -->|4| n3
+    n2 -->|3| n4((4))
+    n4 -->|-5| n3
+```
 
-The final shortest distances are:
+Choose vertex 0 as the source. The initial distance vector, ordered by vertices 0 through 4, is:
 
-[0, 2, 4, 2, 7].
+\[
+d^{(0)}=[0,\infty,\infty,\infty,\infty].
+\]
 
-The route 0 → 1 → 3 has a cost of 2 + 2 = 4. The route 0 → 2 → 4 → 3 has a cost of 4 + 3 - 5 = 2, so the negative edge improves the distance to vertex 3.
+The final shortest-distance vector is:
 
-| Vertex | Distance from 0 |
-|---:|---:|
-| 0 | 0 |
-| 1 | 2 |
-| 2 | 4 |
-| 3 | 2 |
-| 4 | 7 |
+\[
+d=[0,2,4,2,7].
+\]
+
+The route from 0 to 3 through vertex 1 costs:
+
+\[
+0\to1\to3:\quad 2+2=4.
+\]
+
+The route through vertices 2 and 4 costs:
+
+\[
+0\to2\to4\to3:\quad 4+3-5=2.
+\]
+
+Therefore, the second route is shorter, and the shortest distance to vertex 3 is 2.
+
+| Vertex | Distance from 0 | One shortest route |
+|---:|---:|---|
+| 0 | 0 | 0 |
+| 1 | 2 | 0 → 1 |
+| 2 | 4 | 0 → 2 |
+| 3 | 2 | 0 → 2 → 4 → 3 |
+| 4 | 7 | 0 → 2 → 4 |
 
 There is no negative-weight cycle reachable from vertex 0 in this example.
 
-## 5. Python implementation and visualization
+## 5. Implementation architecture
 
-The implementation is provided in bellman_ford.py. It stores the directed edges, initializes the distance and predecessor arrays, and relaxes the edges for up to V - 1 passes.
+The Python program follows this flow:
 
-For each pass, it records a copy of the distance array and the edges that were relaxed. The visualization displays the initial state and the recorded states after relaxation. Relaxed edges are highlighted in red, while vertices whose distances changed are highlighted in green.
+```mermaid
+flowchart TD
+    A["Run bellman_ford.py"] --> B["build_example()"]
+    B --> C["Create Graph and add weighted edges"]
+    C --> D["bellman_ford(source)"]
+    D --> E["Initialize distance and predecessor arrays"]
+    E --> F["Relax all edges"]
+    F --> G{"Any distance updated?"}
+    G -->|Yes, and passes remain| F
+    G -->|No| H["Check for reachable negative cycle"]
+    G -->|Pass limit reached| H
+    H --> I{"An edge can still be relaxed?"}
+    I -->|Yes| J["Raise ValueError"]
+    I -->|No| K["Return distances and predecessors"]
+    K --> L["Visualize recorded states"]
+    K --> M["Print the solution"]
+```
 
-The implementation also stores predecessor vertices. A predecessor records the vertex immediately before a vertex on the best path currently known. NetworkX is used to represent and draw the graph, and Matplotlib displays the figures. The Bellman-Ford relaxation logic itself is implemented directly in the project.
+The main responsibilities are:
+
+- **Graph:** stores the vertex count, edge list, and NetworkX directed graph.
+- **add_edge():** validates vertex indices and finite numerical weights before adding an edge.
+- **bellman_ford():** initializes estimates, relaxes edges, records the algorithm's history, and checks for reachable negative cycles.
+- **visualize():** draws the initial state and recorded passes. Relaxed edges are highlighted in red, and updated vertices are highlighted in green.
+- **print_solution():** prints each vertex's distance and predecessor.
+- **build_example():** creates the five-vertex graph used in the demonstration.
+
+NetworkX is used to represent and draw the graph, and Matplotlib displays the figures. The Bellman-Ford relaxation logic itself is implemented directly in the project.
 
 ## 6. Complexity analysis
 
-Let V be the number of vertices and E the number of edges.
+Let (V=|V|) be the number of vertices and (E=|E|) the number of edges.
 
-- **Time complexity:** O(VE). The algorithm performs at most V - 1 passes over all E edges, followed by one additional scan for negative-cycle detection.
-- **Core auxiliary space:** O(V) for the distance and predecessor arrays.
-- **Graph storage:** O(V + E).
-- **Visualization history:** up to O(V²), because up to V distance snapshots may each contain V values.
+- **Time complexity:** (O(VE)). The algorithm performs at most (V-1) passes over all (E) edges, followed by one additional scan for negative-cycle detection.
+- **Core auxiliary space:** (O(V)) for the distance and predecessor arrays.
+- **Graph storage:** (O(V+E)).
+- **Visualization history:** up to (O(V^2)), because up to (V) distance snapshots may each contain (V) values.
 
 Bellman-Ford is usually slower than Dijkstra's algorithm on graphs with non-negative edge weights, but it is suitable when negative edge weights must be supported.
 
@@ -107,7 +184,7 @@ Possible extensions include reconstructing and displaying complete shortest path
 
 ## 8. Conclusion
 
-Bellman-Ford is an important single-source shortest-path algorithm because it supports negative edge weights and can detect reachable negative-weight cycles. Its repeated edge-relaxation process provides a systematic way to improve path estimates. Although its worst-case time complexity is O(VE), it remains useful when negative weights make Dijkstra's algorithm unsuitable.
+Bellman-Ford is an important single-source shortest-path algorithm because it supports negative edge weights and can detect reachable negative-weight cycles. Its repeated edge-relaxation process provides a systematic way to improve path estimates. Although its worst-case time complexity is (O(VE)), it remains useful when negative weights make Dijkstra's algorithm unsuitable.
 
 The Python implementation demonstrates the algorithm through a worked example and a visualization of its relaxation steps. The example shows how a negative edge can improve a previously calculated shortest-path value.
 
